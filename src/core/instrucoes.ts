@@ -11,6 +11,23 @@ export type HandlerInstrucao = (
   instrucaoAtual: Instrucao,
 ) => void;
 
+function pulaParaRotulo(
+  { estadoAtual, rotulos, setErro }: ContextoExecucao,
+  instrucaoAtual: Instrucao,
+): void {
+  const nomeRotulo = instrucaoAtual.arg;
+  if (!nomeRotulo) {
+    setErro("Rótulo não passado como parâmetro");
+    return;
+  }
+  if (!Object.hasOwn(rotulos, nomeRotulo)) {
+    setErro("Rótulo não existe");
+    return;
+  }
+
+  estadoAtual.pc = rotulos[nomeRotulo];
+}
+
 export const INSTRUCOES_DEFAULT: Record<Comando, HandlerInstrucao> = {
   RIGHT: ({ estadoAtual }) => {
     estadoAtual.ponteiro = (estadoAtual.ponteiro + 1) % estadoAtual.fita.length;
@@ -85,20 +102,7 @@ export const INSTRUCOES_DEFAULT: Record<Comando, HandlerInstrucao> = {
     estadoAtual.pc += 1;
   },
 
-  JUMP: ({ estadoAtual, rotulos, setErro }, instrucaoAtual) => {
-    const nomeRotulo = instrucaoAtual.arg;
-
-    if (!nomeRotulo) {
-      setErro("Rótulo não passado como parâmetro");
-      return;
-    }
-    if (!(nomeRotulo in rotulos)) {
-      setErro("Rótulo não existe");
-      return;
-    }
-
-    estadoAtual.pc = rotulos[nomeRotulo];
-  },
+  JUMP: pulaParaRotulo,
 
   IF_ZERO: ({ estadoAtual, rotulos, setErro }, instrucaoAtual) => {
     if (estadoAtual.registrador !== 0) {
@@ -106,18 +110,7 @@ export const INSTRUCOES_DEFAULT: Record<Comando, HandlerInstrucao> = {
       return;
     }
 
-    const nomeRotulo = instrucaoAtual.arg;
-
-    if (!nomeRotulo) {
-      setErro("Rótulo não passado como parâmetro");
-      return;
-    }
-    if (!(nomeRotulo in rotulos)) {
-      setErro("Rótulo não existe");
-      return;
-    }
-
-    estadoAtual.pc = rotulos[nomeRotulo];
+    pulaParaRotulo({ estadoAtual, rotulos, setErro }, instrucaoAtual);
   },
 
   IF_NEG: ({ estadoAtual, rotulos, setErro }, instrucaoAtual) => {
@@ -126,18 +119,7 @@ export const INSTRUCOES_DEFAULT: Record<Comando, HandlerInstrucao> = {
       return;
     }
 
-    const nomeRotulo = instrucaoAtual.arg;
-
-    if (!nomeRotulo) {
-      setErro("Rótulo não passado como parâmetro");
-      return;
-    }
-    if (!(nomeRotulo in rotulos)) {
-      setErro("Rótulo não existe");
-      return;
-    }
-
-    estadoAtual.pc = rotulos[nomeRotulo];
+    pulaParaRotulo({ estadoAtual, rotulos, setErro }, instrucaoAtual);
   },
 
   PRINT: ({ estadoAtual }) => {
