@@ -289,6 +289,28 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.mensagemErro).toBe("Rótulo não existe");
   });
 
+  it("JUMP deve dar ERRO se não houver parâmetro", () => {
+    const vm = new MaquinaVirtual(
+      [10, 20, 30],
+      [
+        { comando: "JUMP"},
+        { comando: "RIGHT" },
+        { comando: "RIGHT" },
+      ],
+      {},
+    );
+
+    for (let _ = 0; _ < 3; _++) {
+      vm.passo();
+    }
+
+    const estado = vm.getEstado();
+    expect(estado.passo).toBe(1);
+    expect(estado.pc).toBe(0);
+    expect(estado.status).toBe("ERRO");
+    expect(estado.mensagemErro).toBe("Rótulo não passado como parâmetro");
+  });
+
   it("IF_ZERO deve pular corretamente quando condição for verdadeira e rótulo existir", () => {
     const vm = new MaquinaVirtual(
       [10, 20, 30],
@@ -397,6 +419,31 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.registrador).toBe(0);
     expect(estado.status).toBe("ERRO");
     expect(estado.mensagemErro).toBe("Rótulo não existe");
+  });
+
+  it("IF_ZERO deve dar ERRO se não houver parâmetro", () => {
+    const vm = new MaquinaVirtual(
+      [10, 20, 30],
+      [
+        { comando: "IF_ZERO"},
+        { comando: "DEC" },
+        { comando: "DEC" },
+        { comando: "DEC" },
+        { comando: "INC" },
+        { comando: "END" },
+      ],
+      {},
+    );
+
+    for (let _ = 0; _ < 6; _++) {
+      vm.passo();
+    }
+
+    const estado = vm.getEstado();
+    expect(estado.passo).toBe(1);
+    expect(estado.pc).toBe(0);
+    expect(estado.status).toBe("ERRO");
+    expect(estado.mensagemErro).toBe("Rótulo não passado como parâmetro");
   });
 
   it("IF_NEG deve pular corretamente quando condição for verdadeira e rótulo existir", () => {
@@ -508,5 +555,64 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.registrador).toBe(-1);
     expect(estado.status).toBe("ERRO");
     expect(estado.mensagemErro).toBe("Rótulo não existe");
+  });
+
+  it("IF_NEG deve dar ERRO se não houver parâmetro", () => {
+    const vm = new MaquinaVirtual(
+      [10, 20, 30],
+      [
+        { comando: "DEC" },
+        { comando: "IF_NEG"},
+        { comando: "DEC" },
+        { comando: "DEC" },
+        { comando: "INC" },
+        { comando: "END" },
+      ],
+      {},
+    );
+
+    for (let _ = 0; _ < 6; _++) {
+      vm.passo();
+    }
+
+    const estado = vm.getEstado();
+    expect(estado.passo).toBe(2);
+    expect(estado.pc).toBe(1);
+    expect(estado.status).toBe("ERRO");
+    expect(estado.mensagemErro).toBe("Rótulo não passado como parâmetro");
+  });
+});
+
+describe("funcionamento prático da VM", () => {
+  it("filtrar números positivos dos negativos e printar os números positivos", () => {
+    const vm = new MaquinaVirtual(
+      [4, -2, 7, -5, 1, 0],
+      [
+        { comando: "READ" },
+        { comando: "IF_ZERO", arg: "FIM" },
+        { comando: "IF_NEG", arg: "PULA" },
+        { comando: "PRINT" },
+        { comando: "RIGHT" },
+        { comando: "JUMP", arg: "COMECO" },
+        { comando: "END" },
+      ],
+      { FIM: 6, PULA: 4, COMECO: 0 },
+    );
+
+    while (
+      vm.getEstado().status !== "FINALIZADA" &&
+      vm.getEstado().status !== "ERRO"
+    ) {
+      vm.passo();
+    }
+
+    const estado = vm.getEstado();
+    expect(estado.fita).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(estado.out).toEqual([4, 7, 1]);
+    expect(estado.passo).toBe(31);
+    expect(estado.pc).toBe(6);
+    expect(estado.ponteiro).toBe(5);
+    expect(estado.registrador).toBe(0);
+    expect(estado.status).toBe("FINALIZADA");
   });
 });
