@@ -88,7 +88,11 @@ export const INSTRUCOES_DEFAULT: Record<Comando, HandlerInstrucao> = {
   JUMP: ({ estadoAtual, rotulos, setErro }, instrucaoAtual) => {
     const nomeRotulo = instrucaoAtual.arg;
 
-    if (!nomeRotulo || !(nomeRotulo in rotulos)) {
+    if (!nomeRotulo) {
+      setErro("Rótulo não passado como parâmetro");
+      return;
+    }
+    if (!(nomeRotulo in rotulos)) {
       setErro("Rótulo não existe");
       return;
     }
@@ -104,7 +108,11 @@ export const INSTRUCOES_DEFAULT: Record<Comando, HandlerInstrucao> = {
 
     const nomeRotulo = instrucaoAtual.arg;
 
-    if (!nomeRotulo || !(nomeRotulo in rotulos)) {
+    if (!nomeRotulo) {
+      setErro("Rótulo não passado como parâmetro");
+      return;
+    }
+    if (!(nomeRotulo in rotulos)) {
       setErro("Rótulo não existe");
       return;
     }
@@ -120,7 +128,11 @@ export const INSTRUCOES_DEFAULT: Record<Comando, HandlerInstrucao> = {
 
     const nomeRotulo = instrucaoAtual.arg;
 
-    if (!nomeRotulo || !(nomeRotulo in rotulos)) {
+    if (!nomeRotulo) {
+      setErro("Rótulo não passado como parâmetro");
+      return;
+    }
+    if (!(nomeRotulo in rotulos)) {
       setErro("Rótulo não existe");
       return;
     }
