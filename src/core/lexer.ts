@@ -35,6 +35,8 @@ const REGRAS: RegraLexica[] = [
   { tipo: "COMANDO", regex: /[A-Z][A-Z_]*(?![a-zA-Z0-9_])/y },
 ];
 
+const REGEX_PALAVRA_INVALIDA = /[a-zA-Z0-9_]+/y;
+
 export function tokenizador(codigoFonte: string): ResultadoLexer {
   const tokens: Token[] = [];
   const erros: ErroLexico[] = [];
@@ -63,11 +65,15 @@ export function tokenizador(codigoFonte: string): ResultadoLexer {
     }
 
     if (!encontrou) {
+      REGEX_PALAVRA_INVALIDA.lastIndex = posicao;
+      const matchInvalido = REGEX_PALAVRA_INVALIDA.exec(codigoFonte);
+      const invalido = matchInvalido ? matchInvalido[0] : codigoFonte[posicao];
+
       erros.push({
         linha: linha,
-        mensagem: `Caractere inválido: ${codigoFonte[posicao]}`,
+        mensagem: `Token inválido: ${invalido}`,
       });
-      posicao++;
+      posicao += invalido.length;
     }
   }
 
