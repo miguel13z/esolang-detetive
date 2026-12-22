@@ -54,6 +54,16 @@ export function parser(tokens: Token[]): ResultadoParser {
     while (peek() !== undefined && !check("QUEBRA_LINHA")) next();
   }
 
+  function syncInstrucao() {
+    while (
+      peek() !== undefined &&
+      !check("PONTO_VIRGULA") &&
+      !check("QUEBRA_LINHA")
+    ) {
+      next();
+    }
+  }
+
   function parsePrograma() {
     if (peek() === undefined) return;
     parseLinha();
@@ -122,15 +132,13 @@ export function parser(tokens: Token[]): ResultadoParser {
 
   function parseSeqInstrucoes() {
     if (!parseInstrucao()) {
-      syncLine();
-      return;
+      syncInstrucao()
     }
 
     while (check("PONTO_VIRGULA")) {
       next();
       if (!parseInstrucao()) {
-        syncLine();
-        return;
+        syncInstrucao()
       }
     }
   }
