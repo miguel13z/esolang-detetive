@@ -31,5 +31,38 @@ export interface EstadoMaquina {
   out: number[];
   status: Status;
   passo: number;
-  mensagemErro?: string;
+  mensagemErro?: Erro;
 }
+
+export type TipoErro = "LÉXICO" | "SINTÁTICO" | "SEMÂNTICO" | "RUNTIME";
+
+export interface Erro {
+  tipo: TipoErro;
+  linha: number;
+  mensagem: string;
+}
+
+export type TipoToken =
+  | "COMANDO"
+  | "IDENTIFICADOR"
+  | "DOIS_PONTOS"
+  | "PONTO_VIRGULA"
+  | "QUEBRA_LINHA";
+
+export interface Token {
+  tipo: TipoToken;
+  lexema: string;
+  linha: number;
+}
+
+export type ResultadoLexer =
+  | { sucesso: true; tokens: Token[] }
+  | { sucesso: false; erros: Erro[] };
+
+export type ResultadoParser =
+  | {
+      sucesso: true;
+      instrucoes: Instrucao[];
+      rotulos: Record<string, number>;
+    }
+  | { sucesso: false; erros: Erro[] };

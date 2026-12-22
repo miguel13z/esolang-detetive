@@ -37,7 +37,14 @@ export class MaquinaVirtual {
     }
 
     if (this.estado.pc >= this.programa.length || this.estado.pc < 0) {
-      this.setErro("PC fora dos limites");
+      let linha;
+      if (this.programa.length > 0) {
+        linha = this.programa[this.programa.length - 1].linha ?? 1;
+      } else {
+        linha = 1;
+      }
+
+      this.setErro("PC fora dos limites", linha);
       return;
     }
 
@@ -48,7 +55,7 @@ export class MaquinaVirtual {
     const contexto: ContextoExecucao = {
       estadoAtual: this.estado,
       rotulos: this.rotulos,
-      setErro: (msg: string) => this.setErro(msg),
+      setErro: (msg: string) => this.setErro(msg, instrucaoAtual.linha ?? 1),
     };
 
     handler(contexto, instrucaoAtual);
@@ -58,8 +65,8 @@ export class MaquinaVirtual {
     return this.estado;
   }
 
-  private setErro(mensagem: string): void {
+  private setErro(mensagem: string, linha: number): void {
     this.estado.status = "ERRO";
-    this.estado.mensagemErro = mensagem;
+    this.estado.mensagemErro = { tipo: "RUNTIME", linha, mensagem };
   }
 }

@@ -53,7 +53,11 @@ describe("estados da VM", () => {
 
     const estado = vm.getEstado();
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("PC fora dos limites");
+    expect(estado.mensagemErro).toEqual({
+      tipo: "RUNTIME",
+      linha: 1,
+      mensagem: "PC fora dos limites",
+    });
     expect(estado.fita).toEqual([10, 20, 30]);
     expect(estado.pc).toBe(1);
     expect(estado.passo).toBe(1);
@@ -199,7 +203,11 @@ describe("alteração da memória e funcionamento da aritmética", () => {
     expect(estado.pc).toBe(0);
     expect(estado.ponteiro).toBe(0);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Setor corrompido");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Setor corrompido",
+      tipo: "RUNTIME",
+    });
   });
 
   it("WRITE em célula corrompida (null) deve entrar em ERRO", () => {
@@ -212,7 +220,11 @@ describe("alteração da memória e funcionamento da aritmética", () => {
     expect(estado.pc).toBe(0);
     expect(estado.ponteiro).toBe(0);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Setor corrompido");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Setor corrompido",
+      tipo: "RUNTIME",
+    });
   });
 
   it("ADD em célula corrompida (null) deve entrar em ERRO", () => {
@@ -225,7 +237,11 @@ describe("alteração da memória e funcionamento da aritmética", () => {
     expect(estado.pc).toBe(0);
     expect(estado.ponteiro).toBe(0);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Setor corrompido");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Setor corrompido",
+      tipo: "RUNTIME",
+    });
   });
 
   it("SUB em célula corrompida (null) deve entrar em ERRO", () => {
@@ -238,7 +254,11 @@ describe("alteração da memória e funcionamento da aritmética", () => {
     expect(estado.pc).toBe(0);
     expect(estado.ponteiro).toBe(0);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Setor corrompido");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Setor corrompido",
+      tipo: "RUNTIME",
+    });
   });
 });
 
@@ -286,17 +306,17 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.passo).toBe(3);
     expect(estado.pc).toBe(2);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Rótulo não existe");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Rótulo 'INEXISTENTE' não existe",
+      tipo: "RUNTIME",
+    });
   });
 
   it("JUMP deve dar ERRO se não houver parâmetro", () => {
     const vm = new MaquinaVirtual(
       [10, 20, 30],
-      [
-        { comando: "JUMP"},
-        { comando: "RIGHT" },
-        { comando: "RIGHT" },
-      ],
+      [{ comando: "JUMP" }, { comando: "RIGHT" }, { comando: "RIGHT" }],
       {},
     );
 
@@ -308,7 +328,11 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.passo).toBe(1);
     expect(estado.pc).toBe(0);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Rótulo não passado como parâmetro");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Rótulo não informado para 'JUMP'",
+      tipo: "RUNTIME",
+    });
   });
 
   it("IF_ZERO deve pular corretamente quando condição for verdadeira e rótulo existir", () => {
@@ -418,14 +442,18 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.pc).toBe(0);
     expect(estado.registrador).toBe(0);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Rótulo não existe");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Rótulo 'INEXISTENTE' não existe",
+      tipo: "RUNTIME",
+    });
   });
 
   it("IF_ZERO deve dar ERRO se não houver parâmetro", () => {
     const vm = new MaquinaVirtual(
       [10, 20, 30],
       [
-        { comando: "IF_ZERO"},
+        { comando: "IF_ZERO" },
         { comando: "DEC" },
         { comando: "DEC" },
         { comando: "DEC" },
@@ -443,7 +471,11 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.passo).toBe(1);
     expect(estado.pc).toBe(0);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Rótulo não passado como parâmetro");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Rótulo não informado para 'IF_ZERO'",
+      tipo: "RUNTIME",
+    });
   });
 
   it("IF_NEG deve pular corretamente quando condição for verdadeira e rótulo existir", () => {
@@ -554,7 +586,11 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.pc).toBe(1);
     expect(estado.registrador).toBe(-1);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Rótulo não existe");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Rótulo 'INEXISTENTE' não existe",
+      tipo: "RUNTIME",
+    });
   });
 
   it("IF_NEG deve dar ERRO se não houver parâmetro", () => {
@@ -562,7 +598,7 @@ describe("funcionamento controle de fluxo", () => {
       [10, 20, 30],
       [
         { comando: "DEC" },
-        { comando: "IF_NEG"},
+        { comando: "IF_NEG" },
         { comando: "DEC" },
         { comando: "DEC" },
         { comando: "INC" },
@@ -579,7 +615,11 @@ describe("funcionamento controle de fluxo", () => {
     expect(estado.passo).toBe(2);
     expect(estado.pc).toBe(1);
     expect(estado.status).toBe("ERRO");
-    expect(estado.mensagemErro).toBe("Rótulo não passado como parâmetro");
+    expect(estado.mensagemErro).toEqual({
+      linha: 1,
+      mensagem: "Rótulo não informado para 'IF_NEG'",
+      tipo: "RUNTIME",
+    });
   });
 });
 

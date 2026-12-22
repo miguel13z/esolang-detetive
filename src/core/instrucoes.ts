@@ -17,11 +17,11 @@ function pulaParaRotulo(
 ): void {
   const nomeRotulo = instrucaoAtual.arg;
   if (!nomeRotulo) {
-    setErro("Rótulo não passado como parâmetro");
+    setErro(`Rótulo não informado para '${instrucaoAtual.comando}'`);
     return;
   }
   if (!Object.hasOwn(rotulos, nomeRotulo)) {
-    setErro("Rótulo não existe");
+    setErro(`Rótulo '${nomeRotulo}' não existe`);
     return;
   }
 

@@ -1,24 +1,4 @@
-export type TipoToken =
-  | "COMANDO"
-  | "IDENTIFICADOR"
-  | "DOIS_PONTOS"
-  | "PONTO_VIRGULA"
-  | "QUEBRA_LINHA";
-
-export interface Token {
-  tipo: TipoToken;
-  lexema: string;
-  linha: number;
-}
-
-export interface ErroLexico {
-  linha: number;
-  mensagem: string;
-}
-
-export type ResultadoLexer =
-  | { sucesso: true; tokens: Token[] }
-  | { sucesso: false; erros: ErroLexico[] };
+import type { TipoToken, Token, Erro, ResultadoLexer } from "./types";
 
 interface RegraLexica {
   tipo: TipoToken | null;
@@ -39,7 +19,7 @@ const REGEX_PALAVRA_INVALIDA = /[a-zA-Z0-9_]+/y;
 
 export function tokenizador(codigoFonte: string): ResultadoLexer {
   const tokens: Token[] = [];
-  const erros: ErroLexico[] = [];
+  const erros: Erro[] = [];
   let posicao = 0;
   let linha = 1;
 
@@ -70,8 +50,9 @@ export function tokenizador(codigoFonte: string): ResultadoLexer {
       const invalido = matchInvalido ? matchInvalido[0] : codigoFonte[posicao];
 
       erros.push({
+        tipo: "LÉXICO",
         linha: linha,
-        mensagem: `Token inválido: ${invalido}`,
+        mensagem: `Token inválido: '${invalido}'`,
       });
       posicao += invalido.length;
     }

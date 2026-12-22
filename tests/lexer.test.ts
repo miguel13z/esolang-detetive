@@ -339,7 +339,7 @@ describe("erros léxicos", () => {
     expect(resultado.sucesso).toBe(false);
     if (!resultado.sucesso) {
       expect(resultado.erros).toEqual([
-        { linha: 1, mensagem: "Token inválido: @" },
+        { tipo: "LÉXICO", linha: 1, mensagem: "Token inválido: '@'" },
       ]);
     }
   });
@@ -352,7 +352,7 @@ describe("erros léxicos", () => {
     expect(resultado.sucesso).toBe(false);
     if (!resultado.sucesso) {
       expect(resultado.erros).toEqual([
-        { linha: 2, mensagem: "Token inválido: 13" },
+        { tipo: "LÉXICO", linha: 2, mensagem: "Token inválido: '13'" },
       ]);
     }
   });
@@ -365,7 +365,7 @@ describe("erros léxicos", () => {
     expect(resultado.sucesso).toBe(false);
     if (!resultado.sucesso) {
       expect(resultado.erros).toEqual([
-        { linha: 1, mensagem: "Token inválido: ReAD" },
+        { tipo: "LÉXICO", linha: 1, mensagem: "Token inválido: 'ReAD'" },
       ]);
     }
   });
@@ -378,7 +378,7 @@ describe("erros léxicos", () => {
     expect(resultado.sucesso).toBe(false);
     if (!resultado.sucesso) {
       expect(resultado.erros).toEqual([
-        { linha: 1, mensagem: "Token inválido: Inicio" },
+        { tipo: "LÉXICO", linha: 1, mensagem: "Token inválido: 'Inicio'" },
       ]);
     }
   });
@@ -391,7 +391,7 @@ describe("erros léxicos", () => {
     expect(resultado.sucesso).toBe(false);
     if (!resultado.sucesso) {
       expect(resultado.erros).toEqual([
-        { linha: 1, mensagem: "Token inválido: ADD2" },
+        { tipo: "LÉXICO", linha: 1, mensagem: "Token inválido: 'ADD2'" },
       ]);
     }
   });
@@ -404,7 +404,7 @@ describe("erros léxicos", () => {
     expect(resultado.sucesso).toBe(false);
     if (!resultado.sucesso) {
       expect(resultado.erros).toEqual([
-        { linha: 1, mensagem: "Token inválido: _inicio" },
+        { tipo: "LÉXICO", linha: 1, mensagem: "Token inválido: '_inicio'" },
       ]);
     }
   });
@@ -417,9 +417,9 @@ describe("erros léxicos", () => {
     expect(resultado.sucesso).toBe(false);
     if (!resultado.sucesso) {
       expect(resultado.erros).toEqual([
-        { linha: 1, mensagem: "Token inválido: @" },
-        { linha: 3, mensagem: "Token inválido: ADD2" },
-        { linha: 3, mensagem: "Token inválido: !" },
+        { tipo: "LÉXICO", linha: 1, mensagem: "Token inválido: '@'" },
+        { tipo: "LÉXICO", linha: 3, mensagem: "Token inválido: 'ADD2'" },
+        { tipo: "LÉXICO", linha: 3, mensagem: "Token inválido: '!'" },
       ]);
     }
   });
