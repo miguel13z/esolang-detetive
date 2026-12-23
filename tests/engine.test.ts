@@ -363,3 +363,162 @@ describe("histórico e volta de passos da engine", () => {
     expect(estadoAnterior.mensagemErro).toBeUndefined();
   });
 });
+
+describe("executar tudo e limite de passos da engine", () => {
+  it("execução completa com sucesso deve ser válido", () => {
+    const engine = criarEngine(
+      "comeco:\nREAD\nIF_ZERO fim\nIF_NEG pula\nPRINT\npula:\nRIGHT\nJUMP comeco\nfim:\nEND",
+      [1, -4, -5, 3, 2, -10, 0],
+    );
+
+    engine.executarTudo();
+
+    const estado = engine.getEstado();
+    expect(estado.fita).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(estado.out).toEqual([1, 3, 2]);
+    expect(estado.passo).toBe(36);
+    expect(estado.pc).toBe(6);
+    expect(estado.status).toBe("FINALIZADA");
+  });
+
+  it("programa com loop infinito deve dar ERRO por trava default de passos", () => {
+    const engine = criarEngine("loop: INC\nJUMP loop", [10, 20, 30]);
+
+    engine.executarTudo();
+
+    const estado = engine.getEstado();
+    expect(estado.passo).toBe(1000);
+    expect(estado.status).toBe("ERRO");
+    expect(estado.mensagemErro).toEqual({
+      tipo: "RUNTIME",
+      linha: 1,
+      mensagem: "Limite de passos excedido",
+    });
+  });
+
+  it("programa com loop infinito deve dar ERRO por trava de passos passada", () => {
+    const engine = criarEngine("loop: INC\nJUMP loop", [10, 20, 30], 5);
+
+    engine.executarTudo();
+
+    const estado = engine.getEstado();
+    expect(estado.passo).toBe(5);
+    expect(estado.status).toBe("ERRO");
+    expect(estado.mensagemErro).toEqual({
+      tipo: "RUNTIME",
+      linha: 2,
+      mensagem: "Limite de passos excedido",
+    });
+  });
+
+  it("programa que executa END exatamente no passo igual a maxPassos deve terminar como FINALIZADA", () => {
+    const engine = criarEngine("RIGHT\nRIGHT\nEND", [10, 20, 30], 3);
+
+    engine.executarTudo();
+
+    const estado = engine.getEstado();
+    expect(estado.passo).toBe(3);
+    expect(estado.status).toBe("FINALIZADA");
+    expect(estado.mensagemErro).toBeUndefined();
+  });
+
+  it("operações em célula corrompida devem resultar em ERRO mesmo executando tudo", () => {
+    const engine = criarEngine(
+      "comeco:\nREAD\nIF_ZERO fim\nIF_NEG pula\nPRINT\npula:\nRIGHT\nJUMP comeco\nfim:\nEND",
+      [1, -4, -5, 3, null, 2, 0],
+    );
+
+    engine.executarTudo();
+
+    const estado = engine.getEstado();
+    expect(estado.fita).toEqual([0, 0, 0, 0, null, 2, 0]);
+    expect(estado.status).toBe("ERRO");
+    expect(estado.mensagemErro).toEqual({
+      tipo: "RUNTIME",
+      linha: 2,
+      mensagem: "Setor corrompido",
+    });
+  });
+});
+
+describe("reset da engine e isolamento do estado", () => {
+  it("após rodar um programa que modifica todos os estados, o reset deve restaurar tudo", () => {
+    const engine = criarEngine(
+      "comeco:\nREAD\nIF_ZERO fim\nIF_NEG pula\nPRINT\npula:\nRIGHT\nJUMP comeco\nfim:\nEND",
+      [1, -4, -5, 3, 2, -10, 0],
+    );
+
+    engine.executarTudo();
+    const estadoFinal = engine.getEstado();
+    expect(estadoFinal.fita).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(estadoFinal.out).toEqual([1, 3, 2]);
+    expect(estadoFinal.passo).toBe(36);
+    expect(estadoFinal.pc).toBe(6);
+    expect(estadoFinal.status).toBe("FINALIZADA");
+
+    engine.resetar();
+    const estadoInicial = engine.getEstado();
+    expect(estadoInicial.fita).toEqual([1, -4, -5, 3, 2, -10, 0]);
+    expect(estadoInicial.out).toEqual([]);
+    expect(estadoInicial.passo).toBe(0);
+    expect(estadoInicial.pc).toBe(0);
+    expect(estadoInicial.status).toBe("PRONTA");
+  });
+
+  it("após resetar, voltar passos não deve restaurar nada da execução anterior", () => {
+    const engine = criarEngine(
+      "comeco:\nREAD\nIF_ZERO fim\nIF_NEG pula\nPRINT\npula:\nRIGHT\nJUMP comeco\nfim:\nEND",
+      [1, -4, -5, 3, 2, -10, 0],
+    );
+
+    engine.executarTudo();
+    const estadoFinal = engine.getEstado();
+    expect(estadoFinal.fita).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(estadoFinal.out).toEqual([1, 3, 2]);
+    expect(estadoFinal.passo).toBe(36);
+    expect(estadoFinal.pc).toBe(6);
+    expect(estadoFinal.status).toBe("FINALIZADA");
+
+    engine.resetar();
+    for (let _ = 0; _ < 3; _++) {
+      engine.voltarPasso();
+    }
+
+    const estadoInicial = engine.getEstado();
+    expect(estadoInicial.fita).toEqual([1, -4, -5, 3, 2, -10, 0]);
+    expect(estadoInicial.out).toEqual([]);
+    expect(estadoInicial.passo).toBe(0);
+    expect(estadoInicial.pc).toBe(0);
+    expect(estadoInicial.status).toBe("PRONTA");
+  });
+
+  it("fita inicial deve ser fixa mesmo que seja alterada por fora", () => {
+    const fita = [10, 20, 30];
+    const engine = criarEngine("READ\nINC\nINC\nWRITE\nEND", fita);
+
+    fita[0] = 99999;
+    engine.executarTudo();
+    engine.resetar();
+
+    const estado = engine.getEstado();
+    expect(estado.fita).toEqual([10, 20, 30]);
+  });
+
+  it("mudar estado da máquina pelo getEstado() não deve alterar estado da máquina", () => {
+    const engine = criarEngine("READ\nINC\nINC\nWRITE\nEND", [10, 20, 30]);
+
+    const estadoAlterado = engine.getEstado();
+    estadoAlterado.fita[0] = 9999999;
+    estadoAlterado.passo = 1000000;
+    estadoAlterado.registrador = 2;
+    estadoAlterado.status = "ERRO";
+    estadoAlterado.out.push(131313);
+
+    const estadoReal = engine.getEstado();
+    expect(estadoReal.fita).toEqual([10, 20, 30]);
+    expect(estadoReal.passo).toBe(0);
+    expect(estadoReal.registrador).toBe(0);
+    expect(estadoReal.status).toBe("PRONTA");
+    expect(estadoReal.out).toEqual([]);
+  });
+});
