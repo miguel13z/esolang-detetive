@@ -66,3 +66,9 @@ export type ResultadoParser =
       rotulos: Record<string, number>;
     }
   | { sucesso: false; erros: Erro[] };
+
+export interface OpcoesCompilacao {
+  comandosProibidos?: Set<Comando>;
+}
+
+export type ResultadoCompilacao = ResultadoParser;

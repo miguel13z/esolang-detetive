@@ -62,7 +62,11 @@ export class MaquinaVirtual {
   }
 
   public getEstado(): EstadoMaquina {
-    return this.estado;
+    return structuredClone(this.estado);
+  }
+
+  public restaurarEstado(novoEstado: EstadoMaquina) {
+    this.estado = structuredClone(novoEstado);
   }
 
   private setErro(mensagem: string, linha: number): void {
