@@ -1,3 +1,71 @@
+import { useState } from "react";
+
+type Tema = "verde" | "ambar";
+
 export function App() {
-  return <h1>ABRIGO 08 // SISTEMAS ORÁCULO</h1>;
+  const [tema, setTema] = useState<Tema>("verde");
+  function alternarTema() {
+    let novoTema: Tema = tema === "verde" ? "ambar" : "verde";
+    setTema(novoTema);
+  }
+
+  return (
+    <div className="terminal" data-tema={tema}>
+      <header className="barra-topo">
+        <div className="titulo-visor">
+          ABRIGO 08 // OP-13 <span className="tag-modo">[SANDBOX]</span>
+        </div>
+        <div className="acoes-topo">
+          <button onClick={alternarTema}>
+            TEMA: {tema === "verde" ? "VERDE" : "ÂMBAR"}
+          </button>
+          <button>MANUAL</button>
+        </div>
+      </header>
+
+      <section className="painel painel-fita">
+        <span className="rotulo-painel">FITA MAGNÉTICA</span>
+        <p>[ Área da fita interativa ]</p>
+      </section>
+
+      <section className="painel barra-controles">
+        <div className="grupo-botoes">
+          <button>Compilar</button>
+          <button>Voltar</button>
+          <button>Passo</button>
+          <button>Executar</button>
+          <button>Resetar</button>
+        </div>
+        <span className="contador-passos">PASSO 000 / 1000</span>
+      </section>
+
+      <main className="area-principal">
+        <section className="painel painel-editor">
+          <span className="rotulo-painel">CÓDIGO</span>
+          <p>[ Editor de código ]</p>
+        </section>
+
+        <aside className="coluna-maquina">
+          <section className="painel painel-estado">
+            <span className="rotulo-painel">ESTADO</span>
+            <div className="visor-metricas">
+              <span>REG: 0</span>
+              <span>PC: 00</span>
+              <span>STATUS: PRONTA</span>
+            </div>
+          </section>
+
+          <section className="painel painel-saida">
+            <span className="rotulo-painel">SAÍDA (OUT)</span>
+            <p>&gt; Aguardando execução...</p>
+          </section>
+
+          <section className="painel painel-log">
+            <span className="rotulo-painel">LOG / ERROS</span>
+            <p>&gt; Sistema pronto.</p>
+          </section>
+        </aside>
+      </main>
+    </div>
+  );
 }
