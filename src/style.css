@@ -1,5 +1,132 @@
-. {
+* {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+.terminal {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 8px;
+
+  --bg: #0a100c;
+  --painel: #101912;
+  --texto: #9be3a6;
+  --texto-dim: #649a70;
+  --borda: #35543d;
+  --destaque: #d8ffdc;
+  --erro: #ff6258;
+
+  background-color: var(--bg);
+  color: var(--texto);
+  font-family: "B612 Mono", monospace;
+  font-size: 14px;
+  height: 100vh;
+  padding: 10px;
+}
+
+.terminal[data-tema="ambar"] {
+  --bg: #120d07;
+  --painel: #1b140b;
+  --texto: #f0b65c;
+  --texto-dim: #a98043;
+  --borda: #584220;
+  --destaque: #ffe3b0;
+  --erro: #ff5767;
+}
+
+.painel {
+  background-color: var(--painel);
+  border: 1px solid var(--borda);
+  padding: 10px 12px;
+  min-height: 0;
+}
+
+.area-principal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+
+.coluna-maquina {
+  display: grid;
+  grid-template-rows: auto 2fr 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+
+.barra-topo {
+  background-color: var(--painel);
+  border: 1px solid var(--borda);
+  padding: 8px 12px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.barra-controles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.acoes-topo,
+.grupo-botoes {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  background-color: var(--bg);
+  border: 1px solid var(--texto-dim);
+  color: var(--texto);
+  padding: 5px 10px;
+  cursor: pointer;
+  font-family: "B612 Mono", monospace;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+button:hover {
+  background-color: var(--texto);
+  color: var(--bg);
+}
+
+.titulo-visor {
+  font-family: "VT323", monospace;
+  font-size: 26px;
+  color: var(--destaque);
+  text-shadow: 0 0 4px color-mix(in srgb, var(--destaque) 35%, transparent);
+}
+
+.tag-modo {
+  font-family: "B612 Mono", monospace;
+  font-size: 12px;
+  color: var(--texto-dim);
+  margin-left: 8px;
+}
+
+.rotulo-painel {
+  display: block;
+  font-size: 11px;
+  color: var(--texto-dim);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.contador-passos {
+  color: var(--texto-dim);
+  font-size: 13px;
+}
+
+.visor-metricas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: "VT323", monospace;
+  font-size: 24px;
+  color: var(--destaque);
 }
