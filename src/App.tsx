@@ -49,9 +49,18 @@ export function App() {
           <section className="painel painel-estado">
             <span className="rotulo-painel">ESTADO</span>
             <div className="visor-metricas">
-              <span>REG: 0</span>
-              <span>PC: 00</span>
-              <span>STATUS: PRONTA</span>
+              <div className="metrica">
+                <span className="metrica-rotulo">REG</span>
+                <span className="metrica-valor">0</span>
+              </div>
+              <div className="metrica">
+                <span className="metrica-rotulo">PC</span>
+                <span className="metrica-valor">00</span>
+              </div>
+              <div className="metrica">
+                <span className="metrica-rotulo">STATUS</span>
+                <span className="metrica-valor">PRONTA</span>
+              </div>
             </div>
           </section>
 
