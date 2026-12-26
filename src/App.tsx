@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Fita } from "./components/Fita";
 
 type Tema = "verde" | "ambar";
 
@@ -9,6 +10,18 @@ export function App() {
     setTema(novoTema);
   }
 
+  const [fita, setFita] = useState<(number | null)[]>([
+    10,
+    0,
+    -30,
+    13,
+    null,
+    100,
+    42,
+  ]);
+
+  const [ponteiro, setPonteiro] = useState<number>(0);
+
   return (
     <div className="terminal" data-tema={tema}>
       <header className="barra-topo">
@@ -16,25 +29,25 @@ export function App() {
           ABRIGO 08 // OP-13 <span className="tag-modo">[SANDBOX]</span>
         </div>
         <div className="acoes-topo">
-          <button onClick={alternarTema}>
+          <button className="botao" onClick={alternarTema}>
             TEMA: {tema === "verde" ? "VERDE" : "ÂMBAR"}
           </button>
-          <button>MANUAL</button>
+          <button className="botao">MANUAL</button>
         </div>
       </header>
 
       <section className="painel painel-fita">
         <span className="rotulo-painel">FITA MAGNÉTICA</span>
-        <p>[ Área da fita interativa ]</p>
+        <Fita fita={fita} ponteiro={ponteiro} aoSelecionar={setPonteiro} />
       </section>
 
       <section className="painel barra-controles">
         <div className="grupo-botoes">
-          <button>Compilar</button>
-          <button>Voltar</button>
-          <button>Passo</button>
-          <button>Executar</button>
-          <button>Resetar</button>
+          <button className="botao">Compilar</button>
+          <button className="botao">Voltar</button>
+          <button className="botao">Passo</button>
+          <button className="botao">Executar</button>
+          <button className="botao">Resetar</button>
         </div>
         <span className="contador-passos">PASSO 000 / 1000</span>
       </section>

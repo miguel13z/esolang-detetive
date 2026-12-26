@@ -46,7 +46,7 @@
 
 .area-principal {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   min-height: 0;
 }
@@ -54,6 +54,7 @@
 .coluna-maquina {
   display: grid;
   grid-template-rows: auto 2fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-height: 0;
 }
@@ -80,7 +81,7 @@
   gap: 8px;
 }
 
-button {
+.botao {
   background-color: var(--bg);
   border: 1px solid var(--texto-dim);
   color: var(--texto);
@@ -91,7 +92,13 @@ button {
   text-transform: uppercase;
 }
 
-button:hover {
+.botao:focus-visible,
+.celula:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.botao:hover {
   background-color: var(--texto);
   color: var(--bg);
 }
@@ -146,4 +153,110 @@ button:hover {
   font-size: 28px;
   line-height: 1;
   color: var(--destaque);
+}
+
+.trilho-fita {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  padding-top: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda) var(--bg);
+}
+
+.celula {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  min-width: 64px;
+  flex-shrink: 0;
+  padding: 6px 8px;
+
+  background-color: var(--bg);
+  border: 1px solid var(--texto-dim);
+  cursor: pointer;
+}
+
+.celula-indice {
+  font-size: 11px;
+  color: var(--texto-dim);
+}
+
+.celula-valor {
+  font-family: "VT323", monospace;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--texto);
+}
+
+.celula-ativa {
+  border-color: var(--destaque);
+  background-color: color-mix(in srgb, var(--destaque) 6%, var(--bg));
+  box-shadow: inset 0 0 0 2px var(--destaque);
+}
+
+.celula-ativa .celula-valor {
+  color: var(--destaque);
+}
+
+.celula-nula {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--erro) 20%, transparent) 6px 8px
+  );
+  border-color: var(--erro);
+  border-style: dashed;
+}
+.celula-ativa.celula-nula {
+  box-shadow: inset 0 0 0 1px var(--erro);
+  background-color: color-mix(in srgb, var(--erro) 12%, var(--bg));
+}
+
+.celula-nula .celula-valor {
+  font-family: "B612 Mono", monospace;
+  font-size: 13px;
+  color: var(--erro);
+}
+
+.celula-nula .celula-indice {
+  color: var(--erro);
+}
+
+.coluna-celula {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.indicador-cabecote {
+  height: 16px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--destaque);
+  margin-bottom: 2px;
+}
+
+.indicador-cabecote.executando {
+  animation: flutuar 1.2s ease-in-out infinite;
+}
+
+@keyframes flutuar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicador-cabecote.executando {
+    animation: none;
+  }
 }
