@@ -10,6 +10,8 @@ export function Editor({ codigo, aoAlterar, linhaAtiva }: EditorProps) {
   const colunaNumerosRef = useRef<HTMLDivElement>(null);
   const liberarProximoTabRef = useRef<boolean>(false);
   const totalLinhas = codigo.split("\n").length;
+  const linhaAtivaValida =
+    linhaAtiva != null && linhaAtiva >= 1 && linhaAtiva <= totalLinhas;
 
   function sincronizarScroll(event: React.UIEvent<HTMLTextAreaElement>) {
     if (colunaNumerosRef.current) {
@@ -45,6 +47,72 @@ export function Editor({ codigo, aoAlterar, linhaAtiva }: EditorProps) {
       return;
     }
 
+    if (event.key === "Enter") {
+      liberarProximoTabRef.current = false;
+
+      const textarea = event.currentTarget;
+      const inicio = textarea.selectionStart;
+      const fim = textarea.selectionEnd;
+      const inicioLinha = codigo.lastIndexOf("\n", inicio - 1) + 1;
+      const trecho = codigo.slice(inicioLinha, inicio);
+
+      let espacos = trecho.match(/^ */)?.[0] ?? "";
+      if (trecho.trimEnd().endsWith(":")) {
+        espacos += "  ";
+      }
+      if (espacos.length === 0) {
+        return;
+      }
+      event.preventDefault();
+
+      const textoInserir = "\n" + espacos;
+      const inseriu = document.execCommand("insertText", false, textoInserir);
+      if (!inseriu) {
+        const novoCodigo =
+          codigo.slice(0, inicio) + textoInserir + codigo.slice(fim);
+        aoAlterar(novoCodigo);
+        requestAnimationFrame(() => {
+          textarea.selectionStart = textarea.selectionEnd =
+            inicio + textoInserir.length;
+        });
+      }
+
+      return;
+    }
+
+    if (event.key === "Backspace") {
+      liberarProximoTabRef.current = false;
+
+      const textarea = event.currentTarget;
+      const inicio = textarea.selectionStart;
+      const fim = textarea.selectionEnd;
+
+      if (inicio !== fim) {
+        return;
+      }
+
+      const inicioLinha = codigo.lastIndexOf("\n", inicio - 1) + 1;
+      const trecho = codigo.slice(inicioLinha, inicio);
+      if (trecho.length === 0 || !/^ +$/.test(trecho)) {
+        return;
+      }
+
+      const quantidade = Math.min(2, trecho.length);
+      event.preventDefault();
+      textarea.setSelectionRange(inicio - quantidade, inicio);
+      const apagou = document.execCommand("delete");
+      if (!apagou) {
+        const novoCodigo =
+          codigo.slice(0, inicio - quantidade) + codigo.slice(fim);
+        aoAlterar(novoCodigo);
+        requestAnimationFrame(() => {
+          textarea.selectionStart = textarea.selectionEnd = inicio - quantidade;
+        });
+      }
+
+      return;
+    }
+
     if (event.key === "Escape") {
       liberarProximoTabRef.current = true;
       return;
@@ -67,10 +135,10 @@ export function Editor({ codigo, aoAlterar, linhaAtiva }: EditorProps) {
         ))}
       </div>
       <textarea
-        className={`editor-texto ${linhaAtiva != null ? "com-linha-ativa" : ""}`}
+        className={`editor-texto ${linhaAtivaValida ? "com-linha-ativa" : ""}`}
         value={codigo}
         style={
-          linhaAtiva != null
+          linhaAtivaValida
             ? ({ "--linha-ativa": linhaAtiva } as React.CSSProperties)
             : undefined
         }

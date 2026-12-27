@@ -58,7 +58,7 @@ export function App() {
       <main className="area-principal">
         <section className="painel painel-editor">
           <span className="rotulo-painel">CÓDIGO</span>
-          <Editor codigo={codigo} aoAlterar={setCodigo} linhaAtiva={2} />
+          <Editor codigo={codigo} aoAlterar={setCodigo} />
         </section>
 
         <aside className="coluna-maquina">
