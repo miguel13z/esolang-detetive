@@ -6,7 +6,7 @@
 
 .terminal {
   display: grid;
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 
@@ -39,9 +39,15 @@
 .painel {
   background-color: var(--painel);
   border: 1px solid var(--borda);
-  overflow: auto;
   padding: 10px 12px;
   min-height: 0;
+}
+
+.painel-saida,
+.painel-log {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda) var(--bg);
 }
 
 .area-principal {
@@ -97,9 +103,18 @@
   outline-offset: 2px;
 }
 
-.botao:hover {
+.botao:hover:not(:disabled) {
   background-color: var(--texto);
   color: var(--bg);
+}
+
+.botao:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .titulo-visor {
@@ -107,6 +122,7 @@
   font-size: 26px;
   color: var(--destaque);
   text-shadow: 0 0 4px color-mix(in srgb, var(--destaque) 35%, transparent);
+  font-weight: normal;
 }
 
 .tag-modo {
@@ -122,6 +138,7 @@
   color: var(--texto-dim);
   letter-spacing: 1px;
   margin-bottom: 6px;
+  font-weight: normal;
 }
 
 .contador-passos {
@@ -142,7 +159,7 @@
 }
 
 .metrica-rotulo {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--texto-dim);
   letter-spacing: 1px;
 }
@@ -152,4 +169,8 @@
   font-size: 28px;
   line-height: 1;
   color: var(--destaque);
+}
+
+.texto-espera {
+  color: var(--texto-dim);
 }

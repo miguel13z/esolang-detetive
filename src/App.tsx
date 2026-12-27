@@ -28,9 +28,9 @@ export function App() {
   return (
     <div className="terminal" data-tema={tema}>
       <header className="barra-topo">
-        <div className="titulo-visor">
+        <h1 className="titulo-visor">
           ABRIGO 08 // OP-13 <span className="tag-modo">[SANDBOX]</span>
-        </div>
+        </h1>
         <div className="acoes-topo">
           <button className="botao" onClick={alternarTema}>
             TEMA: {tema === "verde" ? "VERDE" : "ÂMBAR"}
@@ -40,7 +40,7 @@ export function App() {
       </header>
 
       <section className="painel painel-fita">
-        <span className="rotulo-painel">FITA MAGNÉTICA</span>
+        <h2 className="rotulo-painel">FITA MAGNÉTICA</h2>
         <Fita fita={fita} ponteiro={ponteiro} aoSelecionar={setPonteiro} />
       </section>
 
@@ -57,13 +57,13 @@ export function App() {
 
       <main className="area-principal">
         <section className="painel painel-editor">
-          <span className="rotulo-painel">CÓDIGO</span>
+          <h2 className="rotulo-painel">CÓDIGO</h2>
           <Editor codigo={codigo} aoAlterar={setCodigo} />
         </section>
 
-        <aside className="coluna-maquina">
+        <div className="coluna-maquina">
           <section className="painel painel-estado">
-            <span className="rotulo-painel">ESTADO</span>
+            <h2 className="rotulo-painel">ESTADO</h2>
             <div className="visor-metricas">
               <div className="metrica">
                 <span className="metrica-rotulo">REG</span>
@@ -81,15 +81,15 @@ export function App() {
           </section>
 
           <section className="painel painel-saida">
-            <span className="rotulo-painel">SAÍDA (OUT)</span>
-            <p>&gt; Aguardando execução...</p>
+            <h2 className="rotulo-painel">SAÍDA (OUT)</h2>
+            <p className="texto-espera">&gt; Aguardando execução...</p>
           </section>
 
           <section className="painel painel-log">
-            <span className="rotulo-painel">LOG / ERROS</span>
-            <p>&gt; Sistema pronto.</p>
+            <h2 className="rotulo-painel">LOG / ERROS</h2>
+            <p className="texto-espera">&gt; Sistema pronto.</p>
           </section>
-        </aside>
+        </div>
       </main>
     </div>
   );
