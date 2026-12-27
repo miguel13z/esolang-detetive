@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Fita } from "./components/Fita";
+import { Editor } from "./components/Editor";
 
 type Tema = "verde" | "ambar";
 
@@ -21,6 +22,8 @@ export function App() {
   ]);
 
   const [ponteiro, setPonteiro] = useState<number>(0);
+
+  const [codigo, setCodigo] = useState<string>("READ\nINC\nWRITE\nPRINT\nEND");
 
   return (
     <div className="terminal" data-tema={tema}>
@@ -55,7 +58,7 @@ export function App() {
       <main className="area-principal">
         <section className="painel painel-editor">
           <span className="rotulo-painel">CÓDIGO</span>
-          <p>[ Editor de código ]</p>
+          <Editor codigo={codigo} aoAlterar={setCodigo} linhaAtiva={2} />
         </section>
 
         <aside className="coluna-maquina">
