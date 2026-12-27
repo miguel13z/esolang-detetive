@@ -1,0 +1,77 @@
+.painel-editor {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.editor-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background-color: var(--bg);
+  border: 1px solid var(--borda);
+  --altura-linha: 21px;
+}
+
+.editor-container:focus-within {
+  border-color: var(--texto-dim);
+}
+
+.editor-numeros {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 6px 28px 6px;
+  min-width: 52px;
+  text-align: right;
+  color: var(--texto-dim);
+  border-right: 1px solid var(--borda);
+  font-family: "B612 Mono", monospace;
+  font-size: 14px;
+  line-height: var(--altura-linha);
+  overflow: hidden;
+  user-select: none;
+}
+
+.numero-linha {
+  flex-shrink: 0;
+}
+
+.numero-linha-ativa {
+  color: var(--destaque);
+  font-weight: bold;
+}
+
+.editor-texto {
+  flex: 1;
+  padding: 8px 10px;
+  font-family: "B612 Mono", monospace;
+  font-size: 14px;
+  line-height: var(--altura-linha);
+  min-width: 0;
+  color: var(--texto);
+  background-color: transparent;
+  border: none;
+  outline: none;
+  caret-color: var(--destaque);
+  resize: none;
+  white-space: pre;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda) var(--bg);
+}
+
+.editor-texto::placeholder {
+  color: var(--texto-dim);
+}
+
+.editor-texto.com-linha-ativa {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--texto) 14%, transparent),
+    color-mix(in srgb, var(--texto) 14%, transparent)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% var(--altura-linha);
+  background-position: 0
+    calc(8px + (var(--linha-ativa) - 1) * var(--altura-linha));
+  background-attachment: local;
+}
