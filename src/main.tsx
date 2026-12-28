@@ -4,6 +4,7 @@ import { App } from "./App";
 import "./styles/base.css";
 import "./styles/fita.css";
 import "./styles/editor.css";
+import "./styles/manual.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

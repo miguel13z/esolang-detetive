@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Fita } from "./components/Fita";
 import { Editor } from "./components/Editor";
+import { Manual } from "./components/Manual";
 import { useEngine } from "./hooks/useEngine";
 
 type Tema = "verde" | "ambar";
@@ -28,6 +29,19 @@ export function App() {
     aoExecutar,
     invalidar,
   } = useEngine();
+
+  const [manualAberto, setManualAberto] = useState<boolean>(false);
+  useEffect(() => {
+    function aoTeclar(evento: KeyboardEvent) {
+      if (evento.target instanceof HTMLTextAreaElement) return;
+      if (evento.key === "Escape") fecharManual();
+    }
+    if (!manualAberto) return;
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [manualAberto]);
+
+  const refManual = useRef<HTMLButtonElement>(null);
 
   function renderizarLog() {
     if (errosCompilacao.length > 0) {
@@ -66,6 +80,11 @@ export function App() {
     invalidar();
   }
 
+  function fecharManual() {
+    setManualAberto(false);
+    refManual.current?.focus();
+  }
+
   return (
     <div className="terminal" data-tema={tema}>
       <header className="barra-topo">
@@ -76,7 +95,15 @@ export function App() {
           <button className="botao" onClick={alternarTema}>
             TEMA: {tema === "verde" ? "VERDE" : "ÂMBAR"}
           </button>
-          <button className="botao">MANUAL</button>
+          <button
+            className="botao"
+            onClick={() => setManualAberto((aberto) => !aberto)}
+            ref={refManual}
+            aria-expanded={manualAberto}
+            aria-controls="painel-manual"
+          >
+            MANUAL
+          </button>
         </div>
       </header>
 
@@ -130,6 +157,7 @@ export function App() {
         </section>
 
         <div className="coluna-maquina">
+          <Manual aberto={manualAberto} aoFechar={fecharManual} />
           <section className="painel painel-estado">
             <h2 className="rotulo-painel">ESTADO</h2>
             <div className="visor-metricas">

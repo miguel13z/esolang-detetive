@@ -1,0 +1,137 @@
+.painel-manual {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background-color: var(--painel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.manual-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.manual-topo .rotulo-painel {
+  margin-bottom: 0;
+}
+
+.manual-conteudo {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda) var(--bg);
+  padding-bottom: 8px;
+  min-height: 0;
+}
+
+.manual-subtitulo {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--destaque);
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--borda);
+  padding-bottom: 4px;
+}
+
+.manual-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.manual-grupo {
+  margin-bottom: 12px;
+}
+
+.manual-categoria {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--texto-dim);
+  font-weight: normal;
+  margin-bottom: 6px;
+}
+
+.manual-lista-comandos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.manual-item {
+  background-color: var(--bg);
+  border: 1px solid var(--borda);
+  padding: 6px 8px;
+}
+
+.manual-comando-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.manual-comando {
+  color: var(--destaque);
+  font-weight: bold;
+  font-family: inherit;
+}
+
+.manual-descricao {
+  font-size: 13px;
+  color: var(--texto);
+  line-height: 1.4;
+}
+
+.manual-tag {
+  font-size: 12px;
+  padding: 1px 5px;
+  border: 1px solid var(--texto-dim);
+  color: var(--texto-dim);
+  letter-spacing: 0.5px;
+}
+
+.manual-tag-restrito {
+  border-color: var(--erro);
+  color: var(--erro);
+}
+
+.manual-item-proibido {
+  border-style: dashed;
+}
+
+.manual-item-proibido .manual-comando {
+  text-decoration: line-through;
+}
+
+.manual-exemplo {
+  background-color: var(--bg);
+  border: 1px solid var(--borda);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texto);
+  overflow-x: auto;
+  margin-bottom: 8px;
+}
+
+.manual-exemplo + .manual-descricao {
+  color: var(--texto-dim);
+}
