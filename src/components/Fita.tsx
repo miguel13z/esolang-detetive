@@ -1,7 +1,7 @@
 interface FitaProps {
   fita: (number | null)[];
   ponteiro: number;
-  aoSelecionar: (indice: number) => void;
+  aoSelecionar?: (indice: number) => void;
 }
 
 export function Fita({ fita, ponteiro, aoSelecionar }: FitaProps) {
@@ -17,7 +17,7 @@ export function Fita({ fita, ponteiro, aoSelecionar }: FitaProps) {
             aria-label={`Célula ${indice}, ${valor !== null ? valor : "nula"}`}
             aria-current={indice === ponteiro ? "step" : undefined}
             className={`celula ${indice === ponteiro ? "celula-ativa" : ""} ${valor === null ? "celula-nula" : ""}`}
-            onClick={() => aoSelecionar(indice)}
+            onClick={() => aoSelecionar?.(indice)}
           >
             <span className="celula-indice">{indice}</span>
             <span className="celula-valor">

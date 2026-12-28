@@ -174,3 +174,24 @@
 .texto-espera {
   color: var(--texto-dim);
 }
+
+.texto-erro {
+  color: var(--erro);
+  margin-bottom: 4px;
+}
+
+.metrica-valor[data-status="PRONTA"] {
+  color: var(--texto-dim);
+}
+
+.metrica-valor[data-status="RODANDO"] {
+  color: var(--destaque);
+}
+
+.metrica-valor[data-status="FINALIZADA"] {
+  color: var(--texto);
+}
+
+.metrica-valor[data-status="ERRO"] {
+  color: var(--erro);
+}
