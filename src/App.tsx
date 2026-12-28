@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Fita } from "./components/Fita";
 import { Editor } from "./components/Editor";
-import { compilar, Engine } from "./core/engine";
-import type { Erro, EstadoMaquina } from "./core/types";
+import { useEngine } from "./hooks/useEngine";
 
 type Tema = "verde" | "ambar";
 
@@ -16,46 +15,19 @@ export function App() {
   const [fita] = useState<(number | null)[]>([10, 0, -30, 13, null, 100, 42]);
 
   const [codigo, setCodigo] = useState<string>("READ\nINC\nWRITE\nPRINT\nEND");
-
-  const engineRef = useRef<Engine | null>(null);
-  const [estado, setEstado] = useState<EstadoMaquina | null>(null);
-  const [linhaAtiva, setLinhaAtiva] = useState<number | null>(null);
-  const [errosCompilacao, setErrosCompilacao] = useState<Erro[]>([]);
-
-  const intervaloRef = useRef<number | null>(null);
-  const [executando, setExecutando] = useState<boolean>(false);
-
-  const podeExecutar =
-    estado !== null &&
-    estado.status !== "FINALIZADA" &&
-    estado.status !== "ERRO";
-
-  function sincronizarEstado() {
-    if (engineRef.current) {
-      setEstado(engineRef.current.getEstado());
-      setLinhaAtiva(engineRef.current.getLinhaAtual());
-    }
-  }
-
-  function aoCompilar() {
-    pararExecucao();
-    const resultado = compilar(codigo);
-    if (!resultado.sucesso) {
-      setErrosCompilacao(resultado.erros);
-      engineRef.current = null;
-      setEstado(null);
-      setLinhaAtiva(null);
-      return;
-    }
-
-    setErrosCompilacao([]);
-    engineRef.current = new Engine(
-      fita,
-      resultado.instrucoes,
-      resultado.rotulos,
-    );
-    sincronizarEstado();
-  }
+  const {
+    estado,
+    linhaAtiva,
+    errosCompilacao,
+    executando,
+    podeExecutar,
+    aoCompilar,
+    aoPasso,
+    aoVoltar,
+    aoResetar,
+    aoExecutar,
+    invalidar,
+  } = useEngine();
 
   function renderizarLog() {
     if (errosCompilacao.length > 0) {
@@ -81,30 +53,6 @@ export function App() {
     return <p className="texto-espera">&gt; Sistema pronto.</p>;
   }
 
-  function aoPasso() {
-    pararExecucao();
-    if (engineRef.current) {
-      engineRef.current.passo();
-      sincronizarEstado();
-    }
-  }
-
-  function aoVoltar() {
-    pararExecucao();
-    if (engineRef.current) {
-      engineRef.current.voltarPasso();
-      sincronizarEstado();
-    }
-  }
-
-  function aoResetar() {
-    pararExecucao();
-    if (engineRef.current) {
-      engineRef.current.resetar();
-      sincronizarEstado();
-    }
-  }
-
   function renderizarSaida() {
     if (estado && estado.out.length > 0)
       return estado.out.map((valor, index) => <p key={index}>&gt; {valor}</p>);
@@ -113,56 +61,9 @@ export function App() {
     return <p className="texto-espera">&gt; Aguardando execução...</p>;
   }
 
-  function pararExecucao() {
-    if (intervaloRef.current !== null) {
-      window.clearInterval(intervaloRef.current);
-      intervaloRef.current = null;
-    }
-    setExecutando(false);
-  }
-  useEffect(
-    () => () => {
-      if (intervaloRef.current !== null)
-        window.clearInterval(intervaloRef.current);
-    },
-    [],
-  );
-
-  function aoExecutar() {
-    if (!engineRef.current) return;
-    if (executando || intervaloRef.current !== null) {
-      pararExecucao();
-      return;
-    }
-    if (
-      engineRef.current.getEstado().status === "FINALIZADA" ||
-      engineRef.current.getEstado().status === "ERRO"
-    )
-      return;
-
-    setExecutando(true);
-    intervaloRef.current = window.setInterval(() => {
-      if (!engineRef.current) {
-        pararExecucao();
-        return;
-      }
-      engineRef.current.passo();
-      sincronizarEstado();
-      if (
-        engineRef.current.getEstado().status === "FINALIZADA" ||
-        engineRef.current.getEstado().status === "ERRO"
-      )
-        pararExecucao();
-    }, 300);
-  }
-
   function aoAlterarCodigo(novoCodigo: string) {
     setCodigo(novoCodigo);
-    pararExecucao();
-    engineRef.current = null;
-    setEstado(null);
-    setLinhaAtiva(null);
-    setErrosCompilacao([]);
+    invalidar();
   }
 
   return (
@@ -189,7 +90,7 @@ export function App() {
 
       <section className="painel barra-controles">
         <div className="grupo-botoes">
-          <button className="botao" onClick={aoCompilar}>
+          <button className="botao" onClick={() => aoCompilar(codigo, fita)}>
             Compilar
           </button>
           <button
