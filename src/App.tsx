@@ -13,7 +13,15 @@ export function App() {
     setTema(novoTema);
   }
 
-  const [fita] = useState<(number | null)[]>([10, 0, -30, 13, null, 100, 42]);
+  const [fita, setFita] = useState<(number | null)[]>([
+    10,
+    0,
+    -30,
+    13,
+    null,
+    100,
+    42,
+  ]);
 
   const [codigo, setCodigo] = useState<string>("READ\nINC\nWRITE\nPRINT\nEND");
   const {
@@ -34,7 +42,11 @@ export function App() {
   const [manualAberto, setManualAberto] = useState<boolean>(false);
   useEffect(() => {
     function aoTeclar(evento: KeyboardEvent) {
-      if (evento.target instanceof HTMLTextAreaElement) return;
+      if (
+        evento.target instanceof HTMLTextAreaElement ||
+        evento.target instanceof HTMLInputElement
+      )
+        return;
       if (evento.key === "Escape") fecharManual();
     }
     if (!manualAberto) return;
@@ -81,6 +93,23 @@ export function App() {
     invalidar();
   }
 
+  function aoAlterarCelula(indice: number, novoValor: number | null) {
+    setFita(fita.map((valor, i) => (i === indice ? novoValor : valor)));
+    invalidar();
+  }
+
+  function aoAdicionarCelula() {
+    setFita([...fita, 0]);
+    invalidar();
+  }
+
+  function aoRemoverCelula() {
+    if (fita.length > 1) {
+      setFita(fita.slice(0, -1));
+      invalidar();
+    }
+  }
+
   function fecharManual() {
     setManualAberto(false);
     refManual.current?.focus();
@@ -109,10 +138,49 @@ export function App() {
       </header>
 
       <section className="painel painel-fita">
-        <h2 className="rotulo-painel">FITA MAGNÉTICA</h2>
+        <div className="cabecalho-fita">
+          <div className="cabecalho-fita-esquerda">
+            <h2 className="rotulo-painel">FITA MAGNÉTICA</h2>
+            <span
+              className="dica-fita"
+              title="Clique em uma célula para editar · Vazio = NULL"
+            >
+              [EDITÁVEL]
+            </span>
+          </div>
+          <div className="controles-fita">
+            <span className="contador-fita">
+              {String((estado ? estado.fita : fita).length).padStart(2, "0")}{" "}
+              {(estado ? estado.fita : fita).length === 1
+                ? "CÉLULA"
+                : "CÉLULAS"}
+            </span>
+            <button
+              type="button"
+              className="botao-fita"
+              onClick={aoRemoverCelula}
+              disabled={executando || fita.length <= 1}
+              aria-label="Remover última célula"
+              title="Remover última célula"
+            >
+              -
+            </button>
+            <button
+              type="button"
+              className="botao-fita"
+              onClick={aoAdicionarCelula}
+              disabled={executando}
+              aria-label="Adicionar célula"
+              title="Adicionar célula"
+            >
+              +
+            </button>
+          </div>
+        </div>
         <Fita
           fita={estado ? estado.fita : fita}
           ponteiro={estado?.ponteiro ?? 0}
+          aoAlterarCelula={executando ? undefined : aoAlterarCelula}
         />
       </section>
 
