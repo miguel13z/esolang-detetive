@@ -28,6 +28,7 @@ export function App() {
     aoResetar,
     aoExecutar,
     invalidar,
+    linhasComErro,
   } = useEngine();
 
   const [manualAberto, setManualAberto] = useState<boolean>(false);
@@ -153,6 +154,7 @@ export function App() {
             codigo={codigo}
             linhaAtiva={linhaAtiva}
             aoAlterar={aoAlterarCodigo}
+            linhasComErro={linhasComErro}
           />
         </section>
 

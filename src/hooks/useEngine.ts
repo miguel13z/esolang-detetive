@@ -15,6 +15,16 @@ export function useEngine() {
     estado.status !== "FINALIZADA" &&
     estado.status !== "ERRO";
 
+  const linhasComErro = new Set<number>();
+  if (errosCompilacao.length > 0) {
+    for (const erro of errosCompilacao) {
+      if (erro.linha > 0) {
+        linhasComErro.add(erro.linha);
+      }
+    }
+  } else if (estado?.mensagemErro && estado.mensagemErro.linha > 0) {
+    linhasComErro.add(estado.mensagemErro.linha);
+  }
   function sincronizarEstado() {
     if (engineRef.current) {
       setEstado(engineRef.current.getEstado());
@@ -130,5 +140,6 @@ export function useEngine() {
     aoResetar,
     aoExecutar,
     invalidar,
+    linhasComErro,
   };
 }

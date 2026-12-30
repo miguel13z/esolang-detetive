@@ -41,6 +41,11 @@
   font-weight: bold;
 }
 
+.numero-linha-erro {
+  color: var(--erro);
+  font-weight: bold;
+}
+
 .editor-texto {
   flex: 1;
   padding: 8px 10px;
@@ -58,20 +63,39 @@
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--borda) var(--bg);
+  position: relative;
 }
 
 .editor-texto::placeholder {
   color: var(--texto-dim);
 }
 
-.editor-texto.com-linha-ativa {
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--texto) 14%, transparent),
-    color-mix(in srgb, var(--texto) 14%, transparent)
-  );
-  background-repeat: no-repeat;
-  background-size: 100% var(--altura-linha);
-  background-position: 0
-    calc(8px + (var(--linha-ativa) - 1) * var(--altura-linha));
-  background-attachment: local;
+.editor-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.editor-destaques {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 28px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.linha-destaque {
+  height: var(--altura-linha);
+  flex-shrink: 0;
+}
+
+.linha-destaque-ativa {
+  background-color: color-mix(in srgb, var(--texto) 14%, transparent);
+}
+
+.linha-destaque-erro {
+  background-color: color-mix(in srgb, var(--erro) 18%, transparent);
 }

@@ -4,18 +4,26 @@ interface EditorProps {
   codigo: string;
   aoAlterar: (novoCodigo: string) => void;
   linhaAtiva?: number | null;
+  linhasComErro?: Set<number>;
 }
 
-export function Editor({ codigo, aoAlterar, linhaAtiva }: EditorProps) {
+export function Editor({
+  codigo,
+  aoAlterar,
+  linhaAtiva,
+  linhasComErro,
+}: EditorProps) {
   const colunaNumerosRef = useRef<HTMLDivElement>(null);
   const liberarProximoTabRef = useRef<boolean>(false);
+  const destaquesRef = useRef<HTMLDivElement>(null);
   const totalLinhas = codigo.split("\n").length;
-  const linhaAtivaValida =
-    linhaAtiva != null && linhaAtiva >= 1 && linhaAtiva <= totalLinhas;
 
   function sincronizarScroll(event: React.UIEvent<HTMLTextAreaElement>) {
     if (colunaNumerosRef.current) {
       colunaNumerosRef.current.scrollTop = event.currentTarget.scrollTop;
+    }
+    if (destaquesRef.current) {
+      destaquesRef.current.scrollTop = event.currentTarget.scrollTop;
     }
   }
 
@@ -124,31 +132,59 @@ export function Editor({ codigo, aoAlterar, linhaAtiva }: EditorProps) {
   return (
     <div className="editor-container">
       <div className="editor-numeros" ref={colunaNumerosRef} aria-hidden={true}>
-        {Array.from({ length: totalLinhas }, (_, index) => (
-          <span
-            key={index}
-            className={`numero-linha ${linhaAtiva === index + 1 ? "numero-linha-ativa" : ""}`}
-          >
-            {linhaAtiva === index + 1 ? "▶ " : ""}
-            {String(index + 1).padStart(2, "0")}
-          </span>
-        ))}
+        {Array.from({ length: totalLinhas }, (_, index) => {
+          const numero = index + 1;
+          const temErro = linhasComErro?.has(numero) ?? false;
+          const ativa = linhaAtiva === numero;
+          let classeExtra = "";
+          let prefixo = "";
+
+          if (temErro) {
+            classeExtra = "numero-linha-erro";
+            prefixo = "! ";
+          } else if (ativa) {
+            classeExtra = "numero-linha-ativa";
+            prefixo = "▶ ";
+          }
+
+          return (
+            <span key={index} className={`numero-linha ${classeExtra}`}>
+              {prefixo}
+              {String(numero).padStart(2, "0")}
+            </span>
+          );
+        })}
       </div>
-      <textarea
-        className={`editor-texto ${linhaAtivaValida ? "com-linha-ativa" : ""}`}
-        value={codigo}
-        style={
-          linhaAtivaValida
-            ? ({ "--linha-ativa": linhaAtiva } as React.CSSProperties)
-            : undefined
-        }
-        onChange={(e) => aoAlterar(e.target.value)}
-        onScroll={sincronizarScroll}
-        spellCheck={false}
-        aria-label="Editor de código"
-        placeholder="Digite suas instruções aqui..."
-        onKeyDown={tratarTecla}
-      ></textarea>
+      <div className="editor-area">
+        <div className="editor-destaques" ref={destaquesRef} aria-hidden={true}>
+          {Array.from({ length: totalLinhas }, (_, index) => {
+            const numero = index + 1;
+            const temErro = linhasComErro?.has(numero) ?? false;
+            const ativa = linhaAtiva === numero;
+            let classeExtra = "";
+
+            if (temErro) {
+              classeExtra = "linha-destaque-erro";
+            } else if (ativa) {
+              classeExtra = "linha-destaque-ativa";
+            }
+
+            return (
+              <div key={index} className={`linha-destaque ${classeExtra}`} />
+            );
+          })}
+        </div>
+        <textarea
+          className={`editor-texto`}
+          value={codigo}
+          onChange={(e) => aoAlterar(e.target.value)}
+          onScroll={sincronizarScroll}
+          spellCheck={false}
+          aria-label="Editor de código"
+          placeholder="Digite suas instruções aqui..."
+          onKeyDown={tratarTecla}
+        ></textarea>
+      </div>
     </div>
   );
 }
